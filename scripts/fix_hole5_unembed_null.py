@@ -33,9 +33,11 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib as _mpl  # camera-ready: enlarged fonts for legibility
+_mpl.rcParams.update({"font.size":16,"axes.titlesize":18,"axes.labelsize":17,"xtick.labelsize":14,"ytick.labelsize":14,"legend.fontsize":14,"figure.titlesize":20})
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '../src'))
-import spectral_anti_concentration as lrg
+import linear_rep_geometry as lrg
 
 RESULTS_DIR = Path("results")
 SPECTRAL_DIR = Path("results/_spectral")
@@ -262,8 +264,8 @@ def main():
         ax.set_ylabel("Mean Gini Deviation")
         ax.set_title("Unembedding Concentration:\nConcept vs Random Token Pairs")
         ax.set_xticks(x)
-        ax.set_xticklabels([m[:10] for m in model_names], fontsize=7, rotation=45, ha="right")
-        ax.legend(fontsize=9)
+        ax.set_xticklabels([m[:10] for m in model_names], fontsize=13, rotation=45, ha="right")
+        ax.legend(fontsize=14)
         ax.grid(True, alpha=0.2, axis="y")
         
         # Panel 2: Example CDF comparison (first model with data)
@@ -280,7 +282,7 @@ def main():
         ax.set_title("Random Token-Pair\nUnembedding CDFs")
         ax.set_xlim(0, 1); ax.set_ylim(0, 1)
         ax.set_aspect("equal")
-        ax.legend(fontsize=7)
+        ax.legend(fontsize=13)
         ax.grid(True, alpha=0.2)
         
         plt.tight_layout()

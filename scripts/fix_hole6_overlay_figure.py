@@ -28,6 +28,8 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib as _mpl  # camera-ready: enlarged fonts for legibility
+_mpl.rcParams.update({"font.size":16,"axes.titlesize":18,"axes.labelsize":17,"xtick.labelsize":14,"ytick.labelsize":14,"legend.fontsize":14,"figure.titlesize":20})
 import matplotlib.patches as mpatches
 
 SPECTRAL_DIR = Path("results/_spectral")
@@ -216,26 +218,26 @@ def make_overlay_figure_single_model(model_name, save_path):
         text_lines.append(f"  {method}: {stats['mean']:+.4f} {sign} (N={stats['n']})")
     
     text = "\n".join(text_lines)
-    ax.text(0.03, 0.97, text, transform=ax.transAxes, fontsize=8,
+    ax.text(0.03, 0.97, text, transform=ax.transAxes, fontsize=13,
             verticalalignment="top", fontfamily="monospace",
             bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor="grey", alpha=0.9))
     
     # Annotate regions
     ax.annotate("ANTI-CONCENTRATED\n(below diagonal → spectral tail)",
-               xy=(0.7, 0.3), fontsize=9, color="#457B9D", alpha=0.6,
+               xy=(0.7, 0.3), fontsize=14, color="#457B9D", alpha=0.6,
                ha="center", style="italic")
     ax.annotate("CONCENTRATED\n(above diagonal → high-variance)",
-               xy=(0.3, 0.7), fontsize=9, color="#E63946", alpha=0.6,
+               xy=(0.3, 0.7), fontsize=14, color="#E63946", alpha=0.6,
                ha="center", style="italic")
     
-    ax.set_xlabel("Cumulative Variance V(k)", fontsize=12)
-    ax.set_ylabel("Cumulative Concept Energy C(k)", fontsize=12)
+    ax.set_xlabel("Cumulative Variance V(k)", fontsize=18)
+    ax.set_ylabel("Cumulative Concept Energy C(k)", fontsize=18)
     ax.set_title(f"Spectral Distribution of Concept Directions — {model_name}\n"
-                 f"Comparison Across Extraction Methods", fontsize=13)
+                 f"Comparison Across Extraction Methods", fontsize=20)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")
-    ax.legend(loc="lower right", fontsize=9)
+    ax.legend(loc="lower right", fontsize=14)
     ax.grid(True, alpha=0.15)
     
     plt.tight_layout()
@@ -347,11 +349,11 @@ def make_multi_model_summary(save_path):
     x = np.arange(len(methods))
     bars = ax.bar(x, means, color=colors, alpha=0.85, edgecolor="white", lw=1.5)
     ax.axhline(0, color="black", ls="-", lw=0.8)
-    ax.set_ylabel("Mean Gini Deviation", fontsize=12)
+    ax.set_ylabel("Mean Gini Deviation", fontsize=18)
     ax.set_title("Spectral (Anti-)Concentration by Extraction Method\n"
-                 "Negative = Anti-Concentrated (tail) | Positive = Concentrated (top)", fontsize=13)
+                 "Negative = Anti-Concentrated (tail) | Positive = Concentrated (top)", fontsize=20)
     ax.set_xticks(x)
-    ax.set_xticklabels(methods, fontsize=9)
+    ax.set_xticklabels(methods, fontsize=14)
     ax.grid(True, alpha=0.2, axis="y")
     
     # Value labels on bars
@@ -359,13 +361,13 @@ def make_multi_model_summary(save_path):
         va = "bottom" if mean > 0 else "top"
         offset = 0.005 if mean > 0 else -0.005
         ax.text(bar.get_x() + bar.get_width()/2, mean + offset, f"{mean:+.3f}",
-               ha="center", va=va, fontsize=11, fontweight="bold")
+               ha="center", va=va, fontsize=16, fontweight="bold")
     
     # Add annotation
     ax.annotate("← Anti-concentrated\n(concepts in spectral tail)", xy=(0.02, 0.05),
-               xycoords="axes fraction", fontsize=8, color="grey")
+               xycoords="axes fraction", fontsize=13, color="grey")
     ax.annotate("Concentrated →\n(concepts in high-variance)", xy=(0.02, 0.92),
-               xycoords="axes fraction", fontsize=8, color="grey")
+               xycoords="axes fraction", fontsize=13, color="grey")
     
     plt.tight_layout()
     save_path.parent.mkdir(parents=True, exist_ok=True)

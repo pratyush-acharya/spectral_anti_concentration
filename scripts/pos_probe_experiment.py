@@ -40,6 +40,8 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib as _mpl  # camera-ready: enlarged fonts for legibility
+_mpl.rcParams.update({"font.size":16,"axes.titlesize":18,"axes.labelsize":17,"xtick.labelsize":14,"ytick.labelsize":14,"legend.fontsize":14,"figure.titlesize":20})
 
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import LabelEncoder, StandardScaler
@@ -50,7 +52,7 @@ from tqdm import tqdm
 TORCH_GPU = torch.cuda.is_available()
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '../src'))
-import spectral_anti_concentration as lrg
+import linear_rep_geometry as lrg
 
 RESULTS_DIR = Path("results")
 SPECTRAL_DIR = Path("results/_spectral")
@@ -668,12 +670,12 @@ def plot_comparison(all_results: list, save_path: Path):
                       edgecolor="white", linewidth=0.5,
                       hatch=hatch if hatch else "")
 
-    ax.set_xlabel("Model", fontsize=12)
-    ax.set_ylabel("POS Classification Accuracy (5-fold CV)", fontsize=12)
-    ax.set_title("M1: POS Probing — Does Syntax Shout?", fontsize=14)
+    ax.set_xlabel("Model", fontsize=18)
+    ax.set_ylabel("POS Classification Accuracy (5-fold CV)", fontsize=18)
+    ax.set_title("M1: POS Probing — Does Syntax Shout?", fontsize=21)
     ax.set_xticks(x + 1.5 * width)
-    ax.set_xticklabels(model_names, fontsize=10)
-    ax.legend(fontsize=9, loc="lower right")
+    ax.set_xticklabels(model_names, fontsize=15)
+    ax.legend(fontsize=14, loc="lower right")
     ax.grid(True, axis="y", alpha=0.2)
     ax.set_ylim(0, 1.0)
 
@@ -686,7 +688,7 @@ def plot_comparison(all_results: list, save_path: Path):
         top_acc = r["probes"]["top_k"]["mean_accuracy"]
         ax.annotate(f"Δ={gap:+.3f} ({sig})",
                     xy=(j + 0.5 * width, top_acc + 0.02),
-                    fontsize=8, ha="center", color="#E63946", fontweight="bold")
+                    fontsize=13, ha="center", color="#E63946", fontweight="bold")
 
     plt.tight_layout()
     save_path.parent.mkdir(parents=True, exist_ok=True)

@@ -32,7 +32,7 @@ import matplotlib.pyplot as plt
 from scipy import stats as sp_stats
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '../src'))
-import spectral_anti_concentration as lrg
+import linear_rep_geometry as lrg
 
 RESULTS_DIR = Path("results")
 OUTPUT_DIR = Path("results/_spectral/randomization")

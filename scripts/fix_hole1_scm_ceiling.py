@@ -27,6 +27,8 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib as _mpl  # camera-ready: enlarged fonts for legibility
+_mpl.rcParams.update({"font.size":16,"axes.titlesize":18,"axes.labelsize":17,"xtick.labelsize":14,"ytick.labelsize":14,"legend.fontsize":14,"figure.titlesize":20})
 
 sys.path.append(os.path.join(os.path.dirname(__file__)))
 from spectral_analysis import (
@@ -179,10 +181,10 @@ def main():
                     label="Random SCM", zorder=3)
             ax.fill_between(params, random_scms, concept_scms,
                            color="#E63946", alpha=0.15, label="Gap")
-            ax.set_xlabel("Parameters (B)", fontsize=12)
-            ax.set_ylabel("Spectral Center of Mass", fontsize=12)
-            ax.set_title(f"{family} — SCM with Random Baseline", fontsize=13)
-            ax.legend(fontsize=9)
+            ax.set_xlabel("Parameters (B)", fontsize=18)
+            ax.set_ylabel("Spectral Center of Mass", fontsize=18)
+            ax.set_title(f"{family} — SCM with Random Baseline", fontsize=20)
+            ax.legend(fontsize=14)
             ax.set_xscale("log")
             ax.grid(True, alpha=0.2)
             ax.set_ylim(0, 1.05)
@@ -192,10 +194,10 @@ def main():
             ax.plot(params, concept_ginis, "o-", color="#457B9D", lw=2, ms=8,
                     label="Concept Gini Dev")
             ax.axhline(0, color="grey", ls="--", lw=1, alpha=0.5, label="Random baseline (≈0)")
-            ax.set_xlabel("Parameters (B)", fontsize=12)
-            ax.set_ylabel("Gini Deviation (negative = anti-concentrated)", fontsize=12)
-            ax.set_title(f"{family} — Gini Deviation (baseline-corrected)", fontsize=13)
-            ax.legend(fontsize=9)
+            ax.set_xlabel("Parameters (B)", fontsize=18)
+            ax.set_ylabel("Gini Deviation (negative = anti-concentrated)", fontsize=18)
+            ax.set_title(f"{family} — Gini Deviation (baseline-corrected)", fontsize=20)
+            ax.legend(fontsize=14)
             ax.set_xscale("log")
             ax.grid(True, alpha=0.2)
             

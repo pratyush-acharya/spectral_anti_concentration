@@ -14,7 +14,7 @@ import os
 import glob
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '../src'))
-import spectral_anti_concentration as lrg
+import linear_rep_geometry as lrg
 
 sns.set_theme(context="paper", style="white", palette="colorblind", font="sans-serif", font_scale=1.5)
 

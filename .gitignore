@@ -1,10 +1,15 @@
-matrices/
+matrices
 __pycache__/
+.DS_Store
 
 .env
 .env.deploy
 
+# Internal (never publish): review/rebuttal notes and paper source
+docs/
+
 .venv/
+# results/
 remote_results/
 results_old/
 results/
@@ -12,4 +17,5 @@ results/
 *.lock
 *.pdf
 *.log
-*.pt
+*.md
+!README.md

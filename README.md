@@ -1,24 +1,75 @@
-# Spectral Anti-Concentration in Language Model Representations
+# Concepts Whisper: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations
 
-**Pratyush Acharya, Nuraj Rimal, Habish Dhakal**
+Code and data for our **EMNLP 2026** (main conference) paper.
 
-> **TL;DR** — Concept directions in LLM residual streams preferentially encode in the *low-variance eigenspectral tail* of language-filtered covariance matrices, while static unembedding vectors concentrate in high-variance directions.
-> This dual geometry reflects a functional rotation: syntax preferentially encodes in the high-variance subspace, forcing semantic concepts to "whisper" in the spectral tail to avoid grammatical interference. We validate these findings across 17 models using three independent extraction methods, and also definitively show that Whitened Causal Alignment (WCA) provides no geometric advantage for cross-lingual transport.
+> **TL;DR** — Concept directions in LLM residual streams preferentially encode in the *low-variance eigenspectral tail* of language-filtered covariance matrices.  
+> This is validated across 17 models, 27 word-level concepts (plus an expanded set of 22 semantic categories), and 4 language pairs. We confirm via three independent extraction methods (SAE features, linear probes, difference-of-means) that the finding is not a methodological artifact, and identify a *dual geometry*: activation-space concept directions anti-concentrate while static unembedding-row contrasts concentrate. The previously hypothesized benefit of Whitened Causal Alignment (WCA) is debunked: it operates as pure spectral regularization, with no geometric advantage.
 
 ---
 
-## Core Claims
+## Motivation
 
-This repository contains the code to reproduce the setup and experiments from our paper, **"Concepts Whisper While Syntax Shouts: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations."**
+The **Linear Representation Hypothesis** (Park et al.) proposes that language models encode semantic concepts as linear directions in their residual stream. When transporting these concept vectors across languages using Procrustes alignment, whitening the activation space with the unembedding covariance Σ was hypothesized to correct for *language-specific geometric distortions*.
 
-Our work establishes four main claims:
+We set out to test whether Whitened Causal Alignment (WCA) provides a genuine geometric advantage over naive Procrustes — and discovered something more interesting: **concepts systematically avoid the principal directions** of the token embedding space.
 
-1. **The Causal Geometry Does Not Aid Cross-Lingual Transport**: Through a matched-spectrum randomization test, we show that Whitened Causal Alignment (WCA) operates purely via spectral regularization, with the specific causal directions carrying no information for cross-lingual alignment.
-2. **Spectral Anti-Concentration**: Concept representations systematically anti-concentrate in the eigenspectrum of the unembedding covariance matrix Σ, preferentially encoding in low-variance directions. This is validated via three independent extraction methods (Difference-of-means, SAE features, and Linear probes) across five architecture families.
-3. **The Dual Geometry**: While contextualized representations anti-concentrate in the spectral tail, static unembedding vectors *concentrate* in high-variance directions, revealing a dual geometry between the vocabulary space and the reasoning space.
-4. **Functional Basis (Concepts Whisper While Syntax Shouts)**: Syntactic information (POS tags) is preferentially encoded in the high-variance subspace. Injecting concept vectors along these high-variance eigendirections causes significantly more grammatical interference than injection along low-variance directions.
+---
 
-*Note: This repository focuses on providing the code to reproduce our experimental pipeline. For detailed quantitative results, statistical tests, and plots, please refer to the full paper.*
+## Key Findings
+
+### 1. Spectral Anti-Concentration is Universal
+
+Across all 17 models tested, concept vectors concentrate their energy in the *tail* of the eigenspectrum — the low-variance directions that contribute least to the overall covariance structure.
+
+| Metric | Value |
+|--------|-------|
+| **Mean Gini deviation** | −0.28 (all groups p < 10⁻³⁴) |
+| **Mean Spectral Center of Mass** | 0.94 (concepts use bottom ~6% of variance spectrum) |
+| **Models tested** | 17 (Qwen2.5, Qwen3, Llama, Gemma, Mistral, JetMoE, OLMoE, SmolLM2) |
+| **Concept types** | Verb morphology, semantic, grammatical, language-pair |
+
+Anti-concentration is significant in every individual model (all p < 10⁻⁶).
+
+### 2. Artifact Check: Two of Three Methods Confirm
+
+We validated the finding using three extraction methods that involve *no subtraction*:
+
+| Method | Gini Dev | p-value | Verdict |
+|--------|----------|---------|---------|
+| **SAE features** (Gemma Scope 16k) | −0.230 | 4.5 × 10⁻¹⁹ | ✅ Anti-concentrated |
+| **Linear probes** (L2, un-centered) | −0.265 | 3.0 × 10⁻²⁷ | ✅ Anti-concentrated |
+| **Unembedding rows** (token-level) | +0.091 | 1.1 × 10⁻²⁷ | ⚠️ Concentrated (opposite) |
+
+The SAE result is the strongest evidence: learned sparse features, with no difference-of-means anywhere in the pipeline, still land in the spectral tail. The unembedding result shows the *opposite* direction — unembedding rows naturally concentrate in high-variance directions. This contrast confirms that anti-concentration is a property of how *contextualized representations form*, not a subtraction artifact.
+
+### 3. WCA is Pure Spectral Regularization
+
+The matched-spectrum randomization experiment replaces real eigenvectors with random orthogonal matrices while keeping eigenvalues identical. Result:
+
+| Condition | Win Rate vs Naive | Mean Δ |
+|-----------|------------------|--------|
+| **Real WCA** | 50.3% | +0.0009 |
+| **Fake WCA** (random eigenvectors) | 51.0% | +0.0010 |
+| **Naive Procrustes** | 50.0% | 0.0000 |
+
+**Paired t-test: t = −0.063, p = 0.95.** No significant difference between real and fake WCA. The benefit is entirely from regularization of the eigenvalues, not from the specific geometric directions.
+
+### 4. Spectral Position Does Not Predict WCA Benefit
+
+Concept-level correlation between tail-heaviness index (THI) and WCA improvement:
+
+| Level | Pearson r | p-value |
+|-------|-----------|---------|
+| **Concept-level** (N=27) | +0.22 | 0.27 (ns) |
+| **Instance-level** (N=1818) | −0.09 | 1.3 × 10⁻⁴ |
+
+No evidence that tail-heavy concepts benefit more from whitening.
+
+### 5. Scaling and Architecture Effects
+
+**Qwen scaling** (0.5B → 14B): SCM remains above 0.93 at all scales, with a slight non-monotonic pattern — anti-concentration is *not* a small-model artifact.
+
+**Gemma vs Llama**: Gemma's more concentrated eigenspectrum (top 10% captures 40–52% of variance vs 30–32% for Llama) correlates with stronger anti-concentration (Gini = −0.39 vs −0.14), but concept groups do not stratify differently across architectures.
 
 ---
 
@@ -28,8 +79,7 @@ Our work establishes four main claims:
 .
 ├── data/
 │   ├── paired_contexts/        # Parallel corpora (en-fr.jsonl, es-de.jsonl, ...)
-│   ├── word_pairs/             # 27 counterfactual pair files ([male - female].txt, ...)
-│   └── heldout_ppl_passages.txt  # Held-out passages for PPL evaluation
+│   └── word_pairs/             # 27 counterfactual pair files ([male - female].txt, ...)
 ├── scripts/
 │   ├── perform_raid.py         # RAID pipeline: Extract → Align → Transport → Visualize
 │   ├── spectral_analysis.py    # Exp 1/4/5: Stratification CDFs, scaling, architecture
@@ -38,25 +88,23 @@ Our work establishes four main claims:
 │   ├── artifact_check_sae.py   # Exp 0A: Gemma Scope SAE feature extraction
 │   ├── artifact_check_probe.py # Exp 0C: Linear probe concept directions
 │   ├── artifact_check_unembed.py # Exp 0B: Unembedding-derived directions
-│   ├── pos_probe_experiment.py # §7.2: POS-tag probing on spectral subspaces
-│   ├── fix_hole4_v2_split_injection.py  # §7.1: Split-injection interference experiment
-│   ├── fix_hole1_scm_ceiling.py  # App B: Corrected random SCM baselines
-│   ├── fix_hole3_sae_collapse.py # App C: SAE feature collapse analysis
-│   ├── fix_hole5_unembed_null.py # App D: Unembedding null model
-│   ├── fix_hole6_overlay_figure.py # App E: Cross-method overlay figure
 │   ├── ablate_whitening.py     # λ/truncation ablation grid
 │   ├── analyze_raid.py         # Post-RAID analysis and visualization
 │   ├── run_remote.sh           # Remote GPU deployment orchestration
 │   ├── run_artifact_checks.sh  # Remote artifact check deployment
 │   └── setup_remote.sh         # Remote environment bootstrap
 ├── src/
-│   └── spectral_anti_concentration/
+│   └── linear_rep_geometry/
 │       ├── core.py             # Core API: covariance, whitening, Procrustes, transport
-│       ├── models.py           # Model handler factory and routing
-│       ├── handlers/           # Per-architecture model handlers
-│       └── __init__.py         # Package exports
-├── pyproject.toml
-└── LICENSE                     # CC BY 4.0
+│       └── __init__.py         # Package exports and model handlers
+├── results/
+│   └── _spectral/              # Spectral analysis outputs
+│       ├── plots/              # All figures (CDFs, scaling, architecture comparison)
+│       ├── cdfs/               # Per-model CDF data (JSON)
+│       ├── artifact_check/     # Exp 0 outputs (SAE, probe, unembed)
+│       ├── randomization/      # Exp 2 outputs
+│       └── utility/            # Exp 3 outputs
+└── pyproject.toml
 ```
 
 ---
@@ -119,38 +167,27 @@ uv run python scripts/artifact_check_probe.py --models gemma-2-9b Llama-3.2-3B Q
 uv run python scripts/artifact_check_unembed.py
 ```
 
-### Phase 4: Functional Experiments (requires GPU)
+### Phase 4: Expanded semantic concept set
+
+Tests whether anti-concentration depends on the original narrow semantic subset by adding 15 further BATS semantic categories (7 → 22 semantic concepts):
 
 ```bash
-# §7.1: Split-injection interference asymmetry
-uv run python scripts/fix_hole4_v2_split_injection.py --model gemma-2-2b
+# 1. Extract the new concepts (+ a centered-covariance control) across models (GPU)
+MODEL_LIST="google/gemma-2-2b,meta-llama/Llama-3.2-3B,..." \
+  uv run python scripts/run_cloud_expanded.py --centered
 
-# §7.2: POS-tag probing on spectral subspaces
-uv run python scripts/pos_probe_experiment.py --model gemma-2-2b
+# 2. Analyze anti-concentration for the expanded set (CPU-only; reads saved .pt)
+uv run python scripts/analyze_expanded_semantic.py
 ```
 
-### Phase 5: Supplementary Analyses (CPU-only, uses Phase 1 output)
-
-```bash
-# Corrected random SCM baselines (App B)
-uv run python scripts/fix_hole1_scm_ceiling.py
-
-# SAE feature collapse analysis (App C)
-uv run python scripts/fix_hole3_sae_collapse.py
-
-# Unembedding null model (App D)
-uv run python scripts/fix_hole5_unembed_null.py
-
-# Cross-method overlay figure (App E)
-uv run python scripts/fix_hole6_overlay_figure.py
-```
+The concept-pair files are in `data/word_pairs/` (42 total: the original 27 plus 15 BATS additions).
 
 ---
 
 ## Models Tested
 
 | Model | Params | Hidden Dim | Mean Gini | Cond(Σ) |
-|-------|--------|-----------|-----------|---------| 
+|-------|--------|-----------|-----------|---------|
 | Qwen2.5-0.5B | 0.5B | 896 | −0.356 | 4.2×10³ |
 | Qwen2.5-1.5B | 1.5B | 1536 | −0.282 | 5.8×10³ |
 | Qwen2.5-3B | 3B | 2048 | −0.272 | 5.7×10³ |
@@ -193,29 +230,30 @@ All 17 models show statistically significant anti-concentration (p < 10⁻⁶ in
 
 ---
 
-## Citation
-
-If you use this code or data in your research, please cite:
-
-```bibtex
-@article{acharya2026concepts,
-  title={Concepts Whisper While Syntax Shouts: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations},
-  author={Acharya, Pratyush and Rimal, Nuraj and Dhakal, Habish},
-  year={2026}
-}
-```
-
----
-
-## License
-
-This work is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
-
----
-
 ## References
 
 - **Park et al.** — *The Linear Representation Hypothesis and the Geometry of Large Language Models*
 - **Zada et al.** — *Sparse Autoencoders Reveal Universal Feature Spaces*
 - **Lim et al.** — *Language-Specific Latent Process Hinders Cross-Lingual Performance*
 - **Lieberum et al.** — *Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2*
+
+---
+
+## Citation
+
+If you use this code or data, please cite:
+
+```bibtex
+@inproceedings{concepts-whisper-2026,
+  title     = {Concepts Whisper: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations},
+  author    = {TODO: author list},
+  booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2026}
+}
+```
+
+(See `CITATION.cff`. Author list and ACL Anthology reference to be finalized for the camera-ready.)
+
+## License
+
+Code in this repository is released under the **MIT License** (see `LICENSE`). Pre-trained models and third-party datasets retain their own licenses (Llama Community License, Gemma Terms of Use, Apache-2.0, Qwen Research License, and CC BY-SA 4.0 for the Universal Dependencies treebanks).

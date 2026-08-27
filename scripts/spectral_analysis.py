@@ -31,6 +31,8 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib as _mpl  # camera-ready: enlarged fonts for legibility
+_mpl.rcParams.update({"font.size":16,"axes.titlesize":18,"axes.labelsize":17,"xtick.labelsize":14,"ytick.labelsize":14,"legend.fontsize":14,"figure.titlesize":20})
 import matplotlib.gridspec as gridspec
 from scipy import stats
 
@@ -54,6 +56,16 @@ CONCEPT_GROUPS = {
         "[thing - part]", "[small - big]", "[lower - upper]",
         "[frequent - infrequent]",
     ],
+    # Expanded semantic set (BATS 3.0 encyclopedic + lexicographic categories
+    # not already represented above; added for the rebuttal breadth check).
+    "Semantic (expanded)": [
+        "[country - language]", "[name - nationality]", "[name - occupation]",
+        "[animal - young]", "[animal - sound]", "[animal - shelter]",
+        "[hypernyms - animals]", "[hypernyms - misc]", "[hyponyms - misc]",
+        "[meronyms - substance]", "[meronyms - member]",
+        "[synonyms - intensity]", "[synonyms - exact]",
+        "[antonyms - gradable]", "[antonyms - binary]",
+    ],
     "Grammatical": [
         "[adj - comparative]", "[adj - superlative]", "[adj - un + adj]",
         "[adj - adj + ly]", "[noun - plural]", "[pronoun - possessive]",
@@ -73,6 +85,7 @@ for group, concepts in CONCEPT_GROUPS.items():
 GROUP_COLORS = {
     "Verb Morphology": "#E63946",   # red
     "Semantic": "#457B9D",           # steel blue
+    "Semantic (expanded)": "#1D3557",  # dark navy
     "Grammatical": "#2A9D8F",       # teal
     "Language Pairs": "#E9C46A",    # gold
 }
@@ -259,10 +272,10 @@ def plot_stratification_single_model(
         ax.plot(cumvar, mean_cdf, color=color, lw=2, label=f"{group_name} (N={len(concept_cdfs)})")
         ax.fill_between(cumvar, mean_cdf - std_cdf, mean_cdf + std_cdf, color=color, alpha=0.1)
 
-    ax.set_xlabel("Cumulative Variance V(k)", fontsize=12)
-    ax.set_ylabel("Cumulative Concept Energy C(k)", fontsize=12)
-    ax.set_title(f"Spectral Stratification — {model_name}", fontsize=13)
-    ax.legend(loc="lower right", fontsize=9)
+    ax.set_xlabel("Cumulative Variance V(k)", fontsize=18)
+    ax.set_ylabel("Cumulative Concept Energy C(k)", fontsize=18)
+    ax.set_title(f"Spectral Stratification — {model_name}", fontsize=20)
+    ax.legend(loc="lower right", fontsize=14)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")
@@ -308,10 +321,10 @@ def plot_aggregate_stratification(
         ax.plot(v_grid, mean_cdf, color=color, lw=2.5, label=f"{group_name} (N={len(entries)})")
         ax.fill_between(v_grid, ci_lo, ci_hi, color=color, alpha=0.12)
 
-    ax.set_xlabel("Cumulative Variance V(k)", fontsize=12)
-    ax.set_ylabel("Cumulative Concept Energy C(k)", fontsize=12)
-    ax.set_title("Aggregate Spectral Stratification (All Models)", fontsize=13)
-    ax.legend(loc="lower right", fontsize=9)
+    ax.set_xlabel("Cumulative Variance V(k)", fontsize=18)
+    ax.set_ylabel("Cumulative Concept Energy C(k)", fontsize=18)
+    ax.set_title("Aggregate Spectral Stratification (All Models)", fontsize=20)
+    ax.legend(loc="lower right", fontsize=14)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.set_aspect("equal")
@@ -339,18 +352,18 @@ def plot_qwen_scaling(scaling_data: dict, save_path: Path, family: str = "Qwen2.
         ax.errorbar(params, means, yerr=stds, color=color, marker="o", lw=2,
                     capsize=4, label=group_name)
 
-    ax.set_xlabel("Parameters (B)", fontsize=12)
-    ax.set_ylabel("Spectral Center of Mass (V at 50% energy)", fontsize=12)
-    ax.set_title(f"{family} Scaling — Concept Spectral Position", fontsize=13)
-    ax.legend(fontsize=9)
+    ax.set_xlabel("Parameters (B)", fontsize=18)
+    ax.set_ylabel("Spectral Center of Mass (V at 50% energy)", fontsize=18)
+    ax.set_title(f"{family} Scaling — Concept Spectral Position", fontsize=20)
+    ax.legend(fontsize=14)
     ax.set_xscale("log")
     ax.grid(True, alpha=0.2)
 
     # Higher SCM = deeper in tail
     ax.annotate("← High-variance\n(top of spectrum)", xy=(0.02, 0.02),
-                xycoords="axes fraction", fontsize=8, color="grey")
+                xycoords="axes fraction", fontsize=13, color="grey")
     ax.annotate("Low-variance →\n(spectral tail)", xy=(0.02, 0.9),
-                xycoords="axes fraction", fontsize=8, color="grey")
+                xycoords="axes fraction", fontsize=13, color="grey")
 
     plt.tight_layout()
     save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -378,7 +391,7 @@ def plot_gemma_vs_llama(eigenvalues_dict: dict, cdfs_dict: dict, save_path: Path
     ax1.set_xlabel("Eigenvalue Rank")
     ax1.set_ylabel("Eigenvalue")
     ax1.set_title("Eigenvalue Spectra")
-    ax1.legend(fontsize=8)
+    ax1.legend(fontsize=13)
     ax1.grid(True, alpha=0.2)
 
     # Panel 2: Concept CDFs for Gemma
@@ -417,7 +430,7 @@ def plot_gemma_vs_llama(eigenvalues_dict: dict, cdfs_dict: dict, save_path: Path
     ax3.set_aspect("equal")
     ax3.grid(True, alpha=0.2)
 
-    plt.suptitle("Gemma vs. Llama: Spectral Structure Comparison", fontsize=14, y=1.02)
+    plt.suptitle("Gemma vs. Llama: Spectral Structure Comparison", fontsize=21, y=1.02)
     plt.tight_layout()
     save_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(save_path, dpi=150, bbox_inches="tight")

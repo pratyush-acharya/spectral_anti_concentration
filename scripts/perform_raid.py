@@ -33,7 +33,7 @@ torch.backends.cuda.matmul.allow_tf32 = True
 
 # Add src to path
 sys.path.append(os.path.join(os.path.dirname(__file__), '../src'))
-import spectral_anti_concentration as lrg
+import linear_rep_geometry as lrg
 
 load_dotenv()
 

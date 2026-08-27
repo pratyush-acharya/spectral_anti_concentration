@@ -44,9 +44,11 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib as _mpl  # camera-ready: enlarged fonts for legibility
+_mpl.rcParams.update({"font.size":16,"axes.titlesize":18,"axes.labelsize":17,"xtick.labelsize":14,"ytick.labelsize":14,"legend.fontsize":14,"figure.titlesize":20})
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '../src'))
-import spectral_anti_concentration as lrg
+import linear_rep_geometry as lrg
 
 RESULTS_DIR = Path("results")
 SPECTRAL_DIR = Path("results/_spectral")
@@ -1136,12 +1138,12 @@ def main():
                 ax.fill_between(alphas_plot, ci_los, ci_his,
                                color=comp_colors[comp], alpha=0.12)
 
-        ax.set_xlabel("Steering Strength (alpha)", fontsize=12)
-        ax.set_ylabel("PPL Increase (%) on Held-Out Text", fontsize=12)
+        ax.set_xlabel("Steering Strength (alpha)", fontsize=18)
+        ax.set_ylabel("PPL Increase (%) on Held-Out Text", fontsize=18)
         ax.set_title(f"{model_name} — Grammatical Interference\n"
                      f"(Multi-layer steering, {len(heldout_passages)} held-out passages)",
-                     fontsize=13)
-        ax.legend(fontsize=9)
+                     fontsize=20)
+        ax.legend(fontsize=14)
         ax.grid(True, alpha=0.2)
         ax.axhline(0, color='black', ls='-', lw=0.5)
         ax.set_xscale('log')
@@ -1161,10 +1163,10 @@ def main():
                 ax.plot(alphas_plot, kls_plot, 'o-', color=comp_colors[comp], lw=2,
                        ms=8, label=comp_labels[comp])
 
-        ax.set_xlabel("Steering Strength (alpha)", fontsize=12)
-        ax.set_ylabel("Mean KL Divergence", fontsize=12)
-        ax.set_title(f"{model_name} — KL Divergence\nby Spectral Component", fontsize=13)
-        ax.legend(fontsize=9)
+        ax.set_xlabel("Steering Strength (alpha)", fontsize=18)
+        ax.set_ylabel("Mean KL Divergence", fontsize=18)
+        ax.set_title(f"{model_name} — KL Divergence\nby Spectral Component", fontsize=20)
+        ax.legend(fontsize=14)
         ax.grid(True, alpha=0.2)
         ax.set_xscale('log')
 
@@ -1184,11 +1186,11 @@ def main():
                 ax.plot(alphas_plot, shifts_plot, 'o-', color=comp_colors[comp], lw=2,
                        ms=8, label=comp_labels[comp])
 
-        ax.set_xlabel("Steering Strength (alpha)", fontsize=12)
-        ax.set_ylabel("Concept Shift (logit mass delta)", fontsize=12)
+        ax.set_xlabel("Steering Strength (alpha)", fontsize=18)
+        ax.set_ylabel("Concept Shift (logit mass delta)", fontsize=18)
         ax.set_title(f"{model_name} — Concept Flip Effectiveness\nby Spectral Component",
-                     fontsize=13)
-        ax.legend(fontsize=9)
+                     fontsize=20)
+        ax.legend(fontsize=14)
         ax.grid(True, alpha=0.2)
         ax.axhline(0, color='black', ls='-', lw=0.5)
         ax.set_xscale('log')
