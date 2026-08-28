@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 [AUTHOR NAMES]
+Copyright (c) 2026 Pratyush Acharya, Nuraj Rimal, Habish Dhakal
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-Note: This license covers the code in this repository. The pre-trained models
-and third-party datasets used in the experiments retain their own licenses
-(e.g., Llama Community License, Gemma Terms of Use, Apache-2.0, Qwen Research
-License, and CC BY-SA 4.0 for the Universal Dependencies treebanks); see the
-paper's Ethics section for details.

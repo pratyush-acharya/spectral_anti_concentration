@@ -1,16 +1,30 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper."
 title: "Concepts Whisper: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations"
-# TODO(camera-ready): fill in the de-anonymized author list and the final ACL Anthology / DOI once available.
+# TODO: add the ACL Anthology ID / DOI once the proceedings are published.
 authors:
-  - family-names: "[Last]"
-    given-names: "[First]"
+  - family-names: "Acharya"
+    given-names: "Pratyush"
+    affiliation: "SecurityPal AI"
+  - family-names: "Rimal"
+    given-names: "Nuraj"
+    affiliation: "Southern Illinois University Edwardsville"
+  - family-names: "Dhakal"
+    given-names: "Habish"
+    affiliation: "SecurityPal AI"
 preferred-citation:
   type: conference-paper
   title: "Concepts Whisper: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations"
   authors:
-    - family-names: "[Last]"
-      given-names: "[First]"
+    - family-names: "Acharya"
+      given-names: "Pratyush"
+      affiliation: "SecurityPal AI"
+    - family-names: "Rimal"
+      given-names: "Nuraj"
+      affiliation: "Southern Illinois University Edwardsville"
+    - family-names: "Dhakal"
+      given-names: "Habish"
+      affiliation: "SecurityPal AI"
   collection-title: "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP)"
   year: 2026
   url: "https://github.com/pratyush-acharya/spectral_anti_concentration"

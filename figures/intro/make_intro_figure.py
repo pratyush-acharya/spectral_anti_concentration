@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """
 Flagship INTRODUCTION figure for
-"Concepts Whisper While Syntax Shouts: Spectral Anti-Concentration and the
- Dual Geometry of Transformer Representations" (EMNLP main, camera-ready).
+"Concepts Whisper: Spectral Anti-Concentration and the Dual Geometry of
+ Transformer Representations" (EMNLP main, camera-ready).
 
 Goal: let a reader grasp the DUAL GEOMETRY without knowing any spectral metric.
 

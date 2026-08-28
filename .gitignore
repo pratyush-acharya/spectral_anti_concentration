@@ -9,10 +9,20 @@ __pycache__/
 docs/
 
 .venv/
-# results/
+
+# Heavy / non-redistributable experiment outputs.
+# NOTE: results/ itself is intentionally NOT ignored -- the small JSON/CSV
+# summary artifacts under results/_spectral/ back the paper's tables and are
+# part of the release. Only the bulky intermediates are excluded.
 remote_results/
 results_old/
-results/
+results/**/*.pt
+results/**/*.npy
+results/**/*.npz
+results/**/*.safetensors
+results/**/eigen_cache/
+results/**/cache/
+logs/
 
 *.lock
 *.pdf

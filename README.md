@@ -23,24 +23,32 @@ Across all 17 models tested, concept vectors concentrate their energy in the *ta
 
 | Metric | Value |
 |--------|-------|
-| **Mean Gini deviation** | −0.28 (all groups p < 10⁻³⁴) |
-| **Mean Spectral Center of Mass** | 0.94 (concepts use bottom ~6% of variance spectrum) |
+| **Mean Gini deviation** | −0.282 (aggregate p < 10⁻³³) |
+| **Mean Spectral Center of Mass** | 0.926 (vs. 0.758 random baseline; gap +0.169) |
 | **Models tested** | 17 (Qwen2.5, Qwen3, Llama, Gemma, Mistral, JetMoE, OLMoE, SmolLM2) |
 | **Concept types** | Verb morphology, semantic, grammatical, language-pair |
 
 Anti-concentration is significant in every individual model (all p < 10⁻⁶).
 
-### 2. Artifact Check: Two of Three Methods Confirm
+### 2. Artifact Check: Three Independent Methods Converge
 
 We validated the finding using three extraction methods that involve *no subtraction*:
 
-| Method | Gini Dev | p-value | Verdict |
-|--------|----------|---------|---------|
-| **SAE features** (Gemma Scope 16k) | −0.230 | 4.5 × 10⁻¹⁹ | ✅ Anti-concentrated |
-| **Linear probes** (L2, un-centered) | −0.265 | 3.0 × 10⁻²⁷ | ✅ Anti-concentrated |
-| **Unembedding rows** (token-level) | +0.091 | 1.1 × 10⁻²⁷ | ⚠️ Concentrated (opposite) |
+| Method | Model | Gini Dev | p-value | Verdict |
+|--------|-------|----------|---------|---------|
+| **Difference-of-means** (residual stream) | 17-model suite | −0.282 | < 10⁻³³ | ✅ Anti-concentrated |
+| **SAE features** (Gemma Scope 16k, top-1) | gemma-2-2b | −0.230 | 4.5 × 10⁻¹⁹ | ✅ Anti-concentrated |
+| **SAE features** (Llama Scope 32k, top-5) | Llama-3.1-8B | −0.193 | 3.6 × 10⁻²⁷ | ✅ Anti-concentrated |
+| **Linear probes** (L2, un-centered) | Llama-3.2-3B | −0.167 | < 10⁻¹³ | ✅ Anti-concentrated |
+| **Linear probes** (L2, un-centered) | Qwen2.5-3B | −0.185 | < 10⁻¹⁵ | ✅ Anti-concentrated |
+| **Unembedding rows** (static, token-level) | 4 models | ≈ +0.07 | < 10⁻⁴ | ⚠️ Concentrated (dual geometry) |
 
-The SAE result is the strongest evidence: learned sparse features, with no difference-of-means anywhere in the pipeline, still land in the spectral tail. The unembedding result shows the *opposite* direction — unembedding rows naturally concentrate in high-variance directions. This contrast confirms that anti-concentration is a property of how *contextualized representations form*, not a subtraction artifact.
+> **Note on the probe numbers.** Probes fail to train on gemma-2-9b (50% accuracy on 25/27
+> concepts, an RMSNorm/uncentered-input interaction), which yields a degenerate constant
+> Gini. That model is excluded from all probe-based claims, as in the paper; earlier
+> revisions of this README quoted a pooled figure that included it.
+
+The SAE result is the strongest evidence: learned sparse features, with no difference-of-means anywhere in the pipeline, still land in the spectral tail. The unembedding result shows the *opposite* direction — static unembedding-row contrasts concentrate in high-variance directions. This contrast confirms that anti-concentration is a property of how *contextualized representations form*, not a subtraction artifact.
 
 ### 3. WCA is Pure Spectral Regularization
 
@@ -78,34 +86,77 @@ No evidence that tail-heavy concepts benefit more from whitening.
 ```
 .
 ├── data/
-│   ├── paired_contexts/        # Parallel corpora (en-fr.jsonl, es-de.jsonl, ...)
-│   └── word_pairs/             # 27 counterfactual pair files ([male - female].txt, ...)
+│   ├── heldout_ppl_passages.txt   # 10 held-out Wikipedia passages (split-injection PPL)
+│   ├── paired_contexts/           # Parallel corpora (en-fr.jsonl, es-de.jsonl, ...)
+│   └── word_pairs/                # 42 counterfactual pair files:
+│                                  #   27 core + 15 expanded BATS semantic categories
 ├── scripts/
-│   ├── perform_raid.py         # RAID pipeline: Extract → Align → Transport → Visualize
-│   ├── spectral_analysis.py    # Exp 1/4/5: Stratification CDFs, scaling, architecture
-│   ├── utility_correlation.py  # Exp 3: THI vs WCA benefit correlation
-│   ├── matched_spectrum_randomization.py  # Exp 2: Fake-covariance WCA control
-│   ├── artifact_check_sae.py   # Exp 0A: Gemma Scope SAE feature extraction
-│   ├── artifact_check_probe.py # Exp 0C: Linear probe concept directions
-│   ├── artifact_check_unembed.py # Exp 0B: Unembedding-derived directions
-│   ├── ablate_whitening.py     # λ/truncation ablation grid
-│   ├── analyze_raid.py         # Post-RAID analysis and visualization
-│   ├── run_remote.sh           # Remote GPU deployment orchestration
-│   ├── run_artifact_checks.sh  # Remote artifact check deployment
-│   └── setup_remote.sh         # Remote environment bootstrap
+│   │  # Core experiments
+│   ├── spectral_analysis.py             # Stratification CDFs, scaling, architecture
+│   ├── matched_spectrum_randomization.py# Fake-covariance WCA control (Section 4)
+│   ├── perform_raid.py                  # RAID: Extract → Align → Transport → Visualize
+│   ├── utility_correlation.py           # THI vs WCA benefit correlation
+│   ├── ablate_whitening.py              # Ridge/truncation ablation grid
+│   │  # Artifact checks (Section 6)
+│   ├── artifact_check_sae.py            # SAE feature directions (Gemma/Llama Scope)
+│   ├── artifact_check_probe.py          # Linear-probe concept directions
+│   ├── artifact_check_unembed.py        # Unembedding-row directions
+│   │  # Expanded semantic set (Appendix D)
+│   ├── extract_new_concepts.py          # Build the 15 added BATS categories
+│   ├── run_cloud_expanded.py            # Expanded-set sweep across the 17 models
+│   ├── analyze_expanded_semantic.py     # Aggregate expanded-set statistics
+│   ├── run_expanded_semantic.sh
+│   │  # Robustness / layer-wise controls (Appendix E)
+│   ├── v2_experiments.py                # Covariance variants, layer-wise, strong nulls
+│   ├── analyze_v2_experiments.py        # Summary tables for the sensitivity analysis
+│   ├── run_v2_experiments.sh, run_v2_analysis.sh
+│   │  # Functional experiments (Section 8)
+│   ├── fix_hole4_v2_split_injection.py  # Split-injection steering
+│   ├── pos_probe_experiment.py          # POS-tag probing (English + Chinese)
+│   ├── run_pos_probe.sh, run_pos_cuml.sh
+│   │  # Supporting analyses and plotting
+│   ├── fix_hole1_scm_ceiling.py         # Baseline-corrected scaling
+│   ├── fix_hole3_sae_collapse.py        # SAE feature-collapse analysis
+│   ├── fix_hole5_unembed_null.py        # Random unembedding null (dual geometry)
+│   ├── fix_hole6_overlay_figure.py      # Cross-method overlay
+│   ├── regenerate_plots.py, regenerate_randomization_plot.py
+│   └── run_remote.sh, setup_remote.sh, deploy_cloud.sh  # GPU orchestration
 ├── src/
-│   └── linear_rep_geometry/
-│       ├── core.py             # Core API: covariance, whitening, Procrustes, transport
-│       └── __init__.py         # Package exports and model handlers
+│   ├── linear_rep_geometry/    # Importable package (this is what the scripts import)
+│   │   ├── core.py             # Core API: covariance, whitening, Procrustes, transport
+│   │   ├── models.py           # Model registry and loading
+│   │   ├── handlers/           # Per-family activation/unembedding handlers
+│   │   └── __init__.py
+│   └── spectral_anti_concentration/   # Renamed mirror of the above (see note below)
 ├── results/
-│   └── _spectral/              # Spectral analysis outputs
-│       ├── plots/              # All figures (CDFs, scaling, architecture comparison)
-│       ├── cdfs/               # Per-model CDF data (JSON)
-│       ├── artifact_check/     # Exp 0 outputs (SAE, probe, unembed)
-│       ├── randomization/      # Exp 2 outputs
-│       └── utility/            # Exp 3 outputs
+│   └── _spectral/              # Summary artifacts backing the paper's tables
+│       ├── experiment1_summary.json                 # Exp 1 stratification
+│       ├── expanded_semantic_summary.json           # Appendix D (raw covariance)
+│       ├── expanded_semantic_centered_summary.json  # Appendix D (centered control)
+│       ├── artifact_check/     # SAE / probe / unembed checks (Section 6)
+│       ├── randomization/      # Matched-spectrum control (Section 4)
+│       ├── pos_probe/          # POS probing, English + Chinese (Section 8)
+│       ├── hole_fixes/         # Random-unembedding null (dual geometry)
+│       └── v2_experiments/analysis/tables/          # Appendix E tables (CSV)
+├── figures/                    # Figures reproduced in the paper
+├── LICENSE                     # MIT
+├── NOTICE                      # Third-party model / dataset licenses
 └── pyproject.toml
 ```
+
+> **Note on the two `src/` packages.** `linear_rep_geometry` is the canonical,
+> installed package (see `pyproject.toml`) and is what every script under
+> `scripts/` imports. `spectral_anti_concentration` is a partial rename-in-progress
+> mirror kept for the new package name; prefer `linear_rep_geometry` when running
+> anything from this repo.
+
+> **Scope of this release.** This repository ships the full pipeline, all
+> concept-pair data, and the **summary result artifacts** under `results/_spectral/`
+> (JSON/CSV) that back the paper's tables, so the reported numbers can be checked
+> without a GPU. What is *not* redistributed: the bulky per-model intermediates
+> (`v_raw_*.pt`, covariance and eigendecomposition caches), and the model weights,
+> which the scripts pull from the original public sources. Phase 1 below
+> regenerates the intermediates from scratch.
 
 ---
 
@@ -182,6 +233,25 @@ uv run python scripts/analyze_expanded_semantic.py
 
 The concept-pair files are in `data/word_pairs/` (42 total: the original 27 plus 15 BATS additions).
 
+### Hyperparameters and seeds
+
+Every experiment's hyperparameters and random seeds are fixed in the corresponding
+script — either as an `argparse` default or as a hardcoded in-script constant — so the
+commands above reproduce the paper's configuration with no extra flags. The
+load-bearing ones:
+
+| Setting | Value | Where |
+|---------|-------|-------|
+| Global RNG seed | `42` | `--seed` in `v2_experiments.py`; `np.random.default_rng(42)` in `spectral_analysis.py`, `pos_probe_experiment.py`, `fix_hole1_scm_ceiling.py`, `fix_hole5_unembed_null.py` |
+| Fake-covariance seeds | `seed*1000 + 42` / `+ 137` (5 seeds) | `matched_spectrum_randomization.py` (`--seeds 5`) |
+| Fake-covariance seeds (v2) | `1000*seed + 17` / `+ 29` (3 seeds) | `v2_experiments.py` (`--seeds 3`) |
+| Random-null samples | `1000` (unembed null), `5000` (SCM ceiling), `200` (v2) | hardcoded in `fix_hole5_unembed_null.py` / `fix_hole1_scm_ceiling.py`; `--random-samples` in `v2_experiments.py` |
+| Bootstrap | `n_boot=5000`, `ci=0.95`, `seed=42` | hardcoded in `fix_hole4_v2_split_injection.py` |
+| Whitening ridge λ grid | `0.001, 0.01, 0.1, 1.0` | `v2_experiments.py --lambdas` |
+| Top-k eigen fraction | `0.1` | `--top-k-frac` / `--k-frac` |
+| Probe CV | `StratifiedKFold(shuffle=True, random_state=42)` | hardcoded in `pos_probe_experiment.py` |
+| SAE top-k | `1` (Gemma Scope), `5` (feature-collapse analysis) | `artifact_check_sae.py`, `fix_hole3_sae_collapse.py` |
+
 ---
 
 ## Models Tested
@@ -246,13 +316,13 @@ If you use this code or data, please cite:
 ```bibtex
 @inproceedings{concepts-whisper-2026,
   title     = {Concepts Whisper: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations},
-  author    = {TODO: author list},
+  author    = {Acharya, Pratyush and Rimal, Nuraj and Dhakal, Habish},
   booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
   year      = {2026}
 }
 ```
 
-(See `CITATION.cff`. Author list and ACL Anthology reference to be finalized for the camera-ready.)
+(See `CITATION.cff`. The ACL Anthology ID and DOI will be added once the proceedings are published.)
 
 ## License
 
