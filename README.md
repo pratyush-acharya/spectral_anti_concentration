@@ -23,12 +23,21 @@ Across all 17 models tested, concept vectors concentrate their energy in the *ta
 
 | Metric | Value |
 |--------|-------|
-| **Mean Gini deviation** | −0.282 (aggregate p < 10⁻³³) |
+| **Mean Gini deviation** | −0.282 (model-level one-sample t = −11.5, p = 3.8 × 10⁻⁹, n = 17) |
 | **Mean Spectral Center of Mass** | 0.926 (vs. 0.758 random baseline; gap +0.169) |
 | **Models tested** | 17 (Qwen2.5, Qwen3, Llama, Gemma, Mistral, JetMoE, OLMoE, SmolLM2) |
 | **Concept types** | Verb morphology, semantic, grammatical, language-pair |
 
-Anti-concentration is significant in every individual model (all p < 10⁻⁶).
+Anti-concentration is significant in every individual model (all p < 10⁻⁶), but those
+within-model tests treat the 27 concepts as independent replicates when they share an
+eigenbasis. The headline figure above therefore uses the **model** as the unit of analysis
+(n = 17) — the level at which the observations are independent. Concept-level pooling gives
+much smaller p-values and is reported in the paper as descriptive only.
+
+Measured against the *uniform diagonal*, all 17 models are negative. Against a
+**norm-matched random-direction null**, which subtracts the anisotropic component, 13 of 17
+remain more tail-aligned (mean gap −0.082); Llama 3.2, Mistral-7B and OLMoE are the
+exceptions. Both figures are in `results/_spectral/v2_experiments/analysis/tables/norm_null_by_model_summary.csv`.
 
 ### 2. Artifact Check: Three Independent Methods Converge
 
@@ -36,7 +45,7 @@ We validated the finding using three extraction methods that involve *no subtrac
 
 | Method | Model | Gini Dev | p-value | Verdict |
 |--------|-------|----------|---------|---------|
-| **Difference-of-means** (residual stream) | 17-model suite | −0.282 | < 10⁻³³ | ✅ Anti-concentrated |
+| **Difference-of-means** (residual stream) | 17-model suite | −0.282 | 3.8 × 10⁻⁹ (model-level) | ✅ Anti-concentrated |
 | **SAE features** (Gemma Scope 16k, top-1) | gemma-2-2b | −0.230 | 4.5 × 10⁻¹⁹ | ✅ Anti-concentrated |
 | **SAE features** (Llama Scope 32k, top-5) | Llama-3.1-8B | −0.193 | 3.6 × 10⁻²⁷ | ✅ Anti-concentrated |
 | **Linear probes** (L2, un-centered) | Llama-3.2-3B | −0.167 | < 10⁻¹³ | ✅ Anti-concentrated |
