@@ -672,7 +672,11 @@ def plot_comparison(all_results: list, save_path: Path):
 
     ax.set_xlabel("Model", fontsize=18)
     ax.set_ylabel("POS Classification Accuracy (5-fold CV)", fontsize=18)
-    ax.set_title("M1: POS Probing — Does Syntax Shout?", fontsize=21)
+    # Neutral, descriptive title. The previous label ("M1: POS Probing — Does
+    # Syntax Shout?") carried the internal experiment id and the framing the
+    # paper's title walked back; the camera-ready figures are produced by
+    # scripts/regenerate_pos_probe_figures.py.
+    ax.set_title("POS-tag probing accuracy by spectral subspace", fontsize=21)
     ax.set_xticks(x + 1.5 * width)
     ax.set_xticklabels(model_names, fontsize=15)
     ax.legend(fontsize=14, loc="lower right")
