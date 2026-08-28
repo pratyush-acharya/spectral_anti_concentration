@@ -43,9 +43,11 @@ We validated the finding using three extraction methods that involve *no subtrac
 | **Linear probes** (L2, un-centered) | Qwen2.5-3B | −0.185 | < 10⁻¹⁵ | ✅ Anti-concentrated |
 | **Unembedding rows** (static, token-level) | 4 models | ≈ +0.07 | < 10⁻⁴ | ⚠️ Concentrated (dual geometry) |
 
-> **Note on the probe numbers.** Probes fail to train on gemma-2-9b (50% accuracy on 25/27
-> concepts, an RMSNorm/uncentered-input interaction), which yields a degenerate constant
-> Gini. That model is excluded from all probe-based claims, as in the paper; earlier
+<sub>Backing artifacts, row by row: difference-of-means → `results/_spectral/experiment1_summary.json`; SAE → `results/_spectral/artifact_check/artifact_check_sae_*.json`; probes → `results/_spectral/artifact_check/artifact_check_probe.json`; unembedding rows → per-concept and concept-mean Gini for all four models in `results/_spectral/artifact_check/artifact_check_unembed.json`, with the random token-pair null means documented in `scripts/regenerate_fig5_unembed_null.py` (see its docstring for provenance — `results/_spectral/hole_fixes/hole5_unembed_null.json` holds only two models, as a later re-run overwrote it).</sub>
+
+> **Note on the probe numbers.** Probes fail to train on gemma-2-9b (21 of 26 concepts at
+> exactly chance accuracy and all 26 below 0.53, an RMSNorm/uncentered-input interaction),
+> which yields a degenerate constant Gini. That model is excluded from all probe-based claims, as in the paper; earlier
 > revisions of this README quoted a pooled figure that included it.
 
 The SAE result is the strongest evidence: learned sparse features, with no difference-of-means anywhere in the pipeline, still land in the spectral tail. The unembedding result shows the *opposite* direction — static unembedding-row contrasts concentrate in high-variance directions. This contrast confirms that anti-concentration is a property of how *contextualized representations form*, not a subtraction artifact.
@@ -122,12 +124,11 @@ No evidence that tail-heavy concepts benefit more from whitening.
 │   ├── regenerate_plots.py, regenerate_randomization_plot.py
 │   └── run_remote.sh, setup_remote.sh, deploy_cloud.sh  # GPU orchestration
 ├── src/
-│   ├── linear_rep_geometry/    # Importable package (this is what the scripts import)
-│   │   ├── core.py             # Core API: covariance, whitening, Procrustes, transport
-│   │   ├── models.py           # Model registry and loading
-│   │   ├── handlers/           # Per-family activation/unembedding handlers
-│   │   └── __init__.py
-│   └── spectral_anti_concentration/   # Renamed mirror of the above (see note below)
+│   └── linear_rep_geometry/    # Importable package (this is what the scripts import)
+│       ├── core.py             # Core API: covariance, whitening, Procrustes, transport
+│       ├── models.py           # Model registry and loading
+│       ├── handlers/           # Per-family activation/unembedding handlers
+│       └── __init__.py
 ├── results/
 │   └── _spectral/              # Summary artifacts backing the paper's tables
 │       ├── experiment1_summary.json                 # Exp 1 stratification
@@ -144,11 +145,15 @@ No evidence that tail-heavy concepts benefit more from whitening.
 └── pyproject.toml
 ```
 
-> **Note on the two `src/` packages.** `linear_rep_geometry` is the canonical,
-> installed package (see `pyproject.toml`) and is what every script under
-> `scripts/` imports. `spectral_anti_concentration` is a partial rename-in-progress
-> mirror kept for the new package name; prefer `linear_rep_geometry` when running
-> anything from this repo.
+> **Note on the package name.** The importable package is `linear_rep_geometry`
+> (see `pyproject.toml`), and that is what every script under `scripts/` imports.
+> The name predates the paper's title and is kept deliberately: it is the name the
+> code carried when the reported experiments were run, so the released scripts run
+> exactly as they did for the paper. An earlier partial rename left a
+> `src/spectral_anti_concentration/` mirror in this repo; it was a strict subset of
+> `linear_rep_geometry` (identical but for DeepSeek support), nothing imported it,
+> and it has been removed to avoid ambiguity. It remains in this repository's git
+> history if needed.
 
 > **Scope of this release.** This repository ships the full pipeline, all
 > concept-pair data, and the **summary result artifacts** under `results/_spectral/`
