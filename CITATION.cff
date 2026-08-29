@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper."
 title: "Concepts Whisper: Spectral Anti-Concentration and the Dual Geometry of Transformer Representations"
-# TODO: add the ACL Anthology ID / DOI once the proceedings are published.
+# Note: the ACL Anthology ID and DOI will be added once the proceedings are published.
 authors:
   - family-names: "Acharya"
     given-names: "Pratyush"

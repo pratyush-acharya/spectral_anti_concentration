@@ -59,7 +59,7 @@ We validated the finding using three extraction methods that involve *no subtrac
 > which yields a degenerate constant Gini. That model is excluded from all probe-based claims, as in the paper; earlier
 > revisions of this README quoted a pooled figure that included it.
 
-The SAE result is the strongest evidence: learned sparse features, with no difference-of-means anywhere in the pipeline, still land in the spectral tail. The unembedding result shows the *opposite* direction — static unembedding-row contrasts concentrate in high-variance directions. This contrast confirms that anti-concentration is a property of how *contextualized representations form*, not a subtraction artifact.
+The SAE result is the most independent of the three: learned sparse features, with no difference-of-means anywhere in the pipeline, still land in the spectral tail. The unembedding result shows the *opposite* direction — static unembedding-row contrasts concentrate in high-variance directions. This contrast is what makes anti-concentration hard to explain as a subtraction artifact: it is a property of how *contextualized representations form*.
 
 ### 3. WCA is Pure Spectral Regularization
 

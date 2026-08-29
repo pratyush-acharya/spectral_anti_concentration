@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-M1: POS-Tag Probing Experiment — "Does syntax shout?"
-======================================================
+M1: POS-Tag Probing Experiment
+==============================
 
 For each model, we:
   1. Load a POS-tagged corpus (Universal Dependencies English-EWT).
